@@ -1,0 +1,7 @@
+# The market index is signed over its exact bytes, and GitHub raw serves the
+# blob verbatim. Any end-of-line translation (core.autocrlf) would change those
+# bytes and invalidate the signature, so keep both files byte-for-byte.
+index.json -text
+index.json.sig -text
+*.zip -text
+*.exe -text
