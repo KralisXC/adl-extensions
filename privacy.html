@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADL 下载桥 · 隐私政策 / Privacy Policy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font: 16px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+    max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem;
+    color: #1c2321; background: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #d8e0dd; background: #14181a; }
+    a { color: #7fc9b6; }
+    .box { background: #1c2224; border-color: #2b3336; }
+    hr { border-color: #2b3336; }
+    .muted { color: #8d9a97; }
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.12rem; margin: 2.2rem 0 .6rem; }
+  h3 { font-size: 1rem; margin: 1.4rem 0 .4rem; }
+  .muted { color: #5e6d6b; font-size: .9rem; }
+  .box { background: #f4f8f7; border: 1px solid #e2ebe9; border-radius: 10px; padding: .9rem 1.1rem; margin: 1.2rem 0; }
+  ul { padding-left: 1.3rem; }
+  li { margin: .3rem 0; }
+  code { font-size: .92em; background: rgba(127,127,127,.14); padding: .1em .35em; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid #e2ebe9; margin: 3rem 0 2rem; }
+  a { color: #1d7a63; }
+</style>
+</head>
+<body>
+
+<h1>ADL 下载桥 · 隐私政策</h1>
+<p class="muted">最后更新：2026-12-04 · 适用于浏览器扩展「ADL 下载桥」（版本 0.4.x）</p>
+
+<div class="box">
+  <strong>一句话总结：</strong>这个扩展不向任何服务器发送你的数据。它只把「你想下载的地址」转交给
+  <strong>你自己电脑上</strong>运行的 ADL 桌面程序（<code>127.0.0.1</code>），我们不运营任何后端，
+  没有账号系统，没有统计，没有广告，也不存在「把数据卖给第三方」这回事。
+</div>
+
+<h2>1. 这个扩展做什么</h2>
+<p>
+  ADL 下载桥是一个「桥」。你在浏览器里点下载、右键菜单、或者点页面上浮出的下载按钮时，
+  扩展把这条下载的地址交给本机的 ADL 下载器去下，然后取消浏览器自己的下载。
+  它本身不下载文件，也不显示任何内容。
+</p>
+
+<h2>2. 扩展会接触到的数据</h2>
+<p>为了完成上面那一件事，扩展在<strong>你主动触发操作时</strong>会接触到下列信息：</p>
+
+<h3>2.1 下载地址与页面地址</h3>
+<ul>
+  <li>浏览器发起下载时，扩展读取这条下载的 URL、文件名和来源页地址（用于给下载补上 <code>Referer</code>）。</li>
+  <li>你在右键菜单里选「用 ADL 下载当前页」时，扩展读取当前标签页的地址和标题。</li>
+</ul>
+
+<h3>2.2 页面里的媒体地址</h3>
+<ul>
+  <li>页面上悬停到大图或视频时，扩展读取该元素的地址，用来构造下载链接。</li>
+  <li>在自绘播放器的视频站上，扩展从页面地址里认出视频编号，再向你正在浏览的那个网站
+      请求它自己的播放接口，取得视频/音频分轨的地址。这个请求是<strong>你的浏览器直接发给该网站的</strong>，
+      不经过我们。</li>
+</ul>
+
+<h3>2.3 你正在访问的站点的 Cookie（可关闭）</h3>
+<ul>
+  <li>有些站点（网盘、论坛附件、需要登录的视频）必须带着登录态才能下载。扩展会读取
+      <strong>该下载地址所属站点</strong>的 Cookie，拼进交给本机 ADL 的那一次请求里。</li>
+  <li>只读当前这一个站点的，不读其它站点，不落盘，不发送到本机以外的地方。</li>
+  <li><strong>可以在 ADL 桌面端「浏览器接管」页关掉</strong>（「转发 Cookie」）。关掉后扩展完全不读 Cookie。</li>
+</ul>
+
+<h3>2.4 扩展自己保存的两项设置</h3>
+<ul>
+  <li>接管开关（开 / 关）。</li>
+  <li>上次发现的本地接口端口号，省得每次都重新找。</li>
+</ul>
+<p>就这两项，存在浏览器扩展自己的 <code>chrome.storage.local</code> 里，卸载扩展即被删除。</p>
+
+<h2>3. 数据去了哪里</h2>
+<ul>
+  <li><strong>只去本机。</strong>全部发给 <code>http://127.0.0.1:&lt;端口&gt;</code>，也就是你电脑上运行的 ADL 下载器。
+      这个接口只绑定回环地址，外部网络无法访问。</li>
+  <li><strong>我们没有服务器。</strong>扩展没有账号、没有云端同步、没有上报端点。你可以断网验证：
+      把 ADL 关掉，扩展除了「找不到下载器」不会有任何外部请求。</li>
+  <li><strong>不转卖、不共享。</strong>不与任何第三方共享、出售或转让上述数据，也不用于广告、
+      画像、信用评估或任何与本扩展单一用途无关的目的。</li>
+</ul>
+
+<h2>4. 我们不收集什么</h2>
+<ul>
+  <li>不收集姓名、邮箱、住址、身份证件等个人身份信息；没有登录，也没有账号。</li>
+  <li>不做访问统计、埋点、崩溃上报、A/B 实验。</li>
+  <li>不读取你的浏览历史列表（只在你要下载当前页时看当前这一个标签页）。</li>
+  <li>不记录键盘输入、鼠标轨迹、点击流。</li>
+  <li>不含任何远程代码：扩展包里的 JS 就是全部，不加载外部脚本，不使用 <code>eval</code>。</li>
+</ul>
+
+<h2>5. 保留期限</h2>
+<p>
+  扩展侧除第 2.4 条那两项设置外不保存任何数据，卸载即清除。下载记录、Cookie、任务列表保存在
+  <strong>你自己电脑上 ADL 程序的目录</strong>里（默认在程序同级的 <code>data/</code> 下），由你自行删除。
+  我们不持有任何副本 —— 因为我们拿不到。
+</p>
+
+<h2>6. 你的控制权</h2>
+<ul>
+  <li>点扩展图标即可整体关闭接管，关闭后扩展不拦截任何下载、不读任何页面。</li>
+  <li>桌面端可以关闭「转发 Cookie」「拉起程序」「失败提醒」等单项行为。</li>
+  <li>卸载扩展 + 删除 ADL 的 <code>data/</code> 目录，即可清空全部相关数据。</li>
+</ul>
+
+<h2>7. 儿童</h2>
+<p>本扩展不是面向 13 岁以下儿童设计的产品，也不会有意收集儿童的个人信息。</p>
+
+<h2>8. 变更</h2>
+<p>
+  本政策如有修改，会更新本页顶部的日期，并在
+  <a href="https://github.com/KralisXC/adl-extensions">代码仓库</a>里留下记录。
+  涉及数据范围扩大的变更会在扩展更新说明里单独指出。
+</p>
+
+<h2>9. 联系方式</h2>
+<p>
+  问题、疑问或数据相关请求：
+  <a href="https://github.com/KralisXC/ADL/issues">github.com/KralisXC/ADL/issues</a>。<br>
+  ADL 是开源项目，扩展与桌面端的全部源码都可以在上述仓库里审阅。
+</p>
+
+<hr>
+
+<h1 id="en">ADL Download Bridge — Privacy Policy</h1>
+<p class="muted">Last updated: 2026-12-04 · applies to the browser extension “ADL 下载桥” (ADL Download Bridge), versions 0.4.x</p>
+
+<div class="box">
+  <strong>In one sentence:</strong> this extension sends nothing to any server of ours. It only hands the URL you
+  want to download to the ADL desktop app running <strong>on your own machine</strong> (<code>127.0.0.1</code>).
+  We operate no backend, have no accounts, no analytics, no ads, and never sell or share data.
+</div>
+
+<h2>1. What the extension does</h2>
+<p>
+  It is a bridge. When you start a download in the browser, use the context menu, or click the download button
+  that appears over media, the extension passes that URL to the local ADL downloader and cancels the browser's
+  own download. The extension does not download files and does not render content.
+</p>
+
+<h2>2. Data the extension touches</h2>
+<p>Only when you explicitly trigger an action:</p>
+
+<h3>2.1 Download and page URLs</h3>
+<ul>
+  <li>On a browser download: the download's URL, filename, and the referring page (used as <code>Referer</code>).</li>
+  <li>On “download current page” from the context menu: the active tab's URL and title.</li>
+</ul>
+
+<h3>2.2 Media URLs on the page</h3>
+<ul>
+  <li>When you hover a large image or video, the element's URL, to build a download link.</li>
+  <li>On sites with self-drawn MSE players, the video id is read from the page URL and the site's own playback API
+      is queried for separate video/audio track URLs. That request goes <strong>from your browser directly to that
+      website</strong>, never through us.</li>
+</ul>
+
+<h3>2.3 Cookies of the site you are downloading from (optional)</h3>
+<ul>
+  <li>Some sites require a logged-in session to serve a file. The extension reads cookies for
+      <strong>that download's own site only</strong> and includes them in the single request it hands to the local
+      ADL app.</li>
+  <li>Cookies for other sites are never read. Nothing is stored. Nothing leaves your machine.</li>
+  <li><strong>This can be switched off</strong> in the ADL desktop app (Browser handoff → forward cookies). When off,
+      the extension reads no cookies at all.</li>
+</ul>
+
+<h3>2.4 The two settings the extension stores</h3>
+<ul>
+  <li>Whether handoff is on.</li>
+  <li>The last local API port it found.</li>
+</ul>
+<p>That is all. They live in the extension's own <code>chrome.storage.local</code> and are deleted on uninstall.</p>
+
+<h2>3. Where the data goes</h2>
+<ul>
+  <li><strong>Localhost only.</strong> Everything is sent to <code>http://127.0.0.1:&lt;port&gt;</code>, the ADL app on
+      your computer. That endpoint binds to the loopback interface and is unreachable from outside.</li>
+  <li><strong>We have no servers.</strong> No accounts, no cloud sync, no telemetry endpoint. You can verify: stop the
+      ADL app and the extension makes no outbound request other than reporting that it cannot find the downloader.</li>
+  <li><strong>No sale, no sharing.</strong> We do not sell, transfer, or share this data with third parties, and do not
+      use it for advertising, profiling, creditworthiness, or lending — or for anything unrelated to the extension's
+      single purpose.</li>
+</ul>
+
+<h2>4. What we do not collect</h2>
+<ul>
+  <li>No personally identifiable information — there is no account and no login.</li>
+  <li>No analytics, telemetry, crash reporting, or experiments.</li>
+  <li>No browsing history list — only the single active tab when you ask to download it.</li>
+  <li>No keystroke logging, mouse tracking, or click streams.</li>
+  <li>No remote code: the JavaScript in the package is all of it. No external scripts, no <code>eval</code>.</li>
+</ul>
+
+<h2>5. Retention</h2>
+<p>
+  Apart from the two settings in §2.4, the extension stores nothing; uninstalling clears them. Download records,
+  cookies and task lists are kept <strong>on your own computer</strong>, in the ADL program's <code>data/</code>
+  directory, and you can delete them at any time. We hold no copy, because we cannot reach it.
+</p>
+
+<h2>6. Your controls</h2>
+<ul>
+  <li>Click the toolbar icon to turn handoff off entirely — the extension then intercepts no downloads and reads no pages.</li>
+  <li>The desktop app lets you disable cookie forwarding, auto-launch, and failure notices individually.</li>
+  <li>Uninstall the extension and delete the ADL <code>data/</code> directory to erase everything.</li>
+</ul>
+
+<h2>7. Children</h2>
+<p>Not directed to children under 13, and no personal information from children is knowingly collected.</p>
+
+<h2>8. Changes</h2>
+<p>
+  Any revision updates the date at the top of this page and is recorded in the
+  <a href="https://github.com/KralisXC/adl-extensions">source repository</a>. Changes that widen the scope of data
+  handling will be called out in the extension's release notes.
+</p>
+
+<h2>9. Contact</h2>
+<p>
+  Questions or data-related requests:
+  <a href="https://github.com/KralisXC/ADL/issues">github.com/KralisXC/ADL/issues</a>.<br>
+  ADL is open source; both the extension and the desktop app can be audited in those repositories.
+</p>
+
+</body>
+</html>
