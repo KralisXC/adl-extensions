@@ -111,17 +111,29 @@ const HLS_INPUT_ARGS = [
   "-protocol_whitelist", "file,http,https,tcp,tls,crypto",
 ];
 
-// 拉远程流时要带的请求头（`-headers` 一次收一整串，`\r\n` 分隔）。
+// 拉远程流时要带的请求头。
 //
-// B 站的 CDN 不带 Referer 一律 403，不带 User-Agent 也可能被拦 ——
-// 实测四种组合里只有「Referer + UA」能拿到 206（用户 m36009 的 1080P+）。
+// 站点的 CDN 不带 Referer 一律 403，不带 User-Agent 也可能被拦，两样都要。
+//
+// 🔴 User-Agent 必须用 `-user_agent`，**不能**拼进 `-headers` 里。
+// `-headers` 收的是一整串、`\r\n` 分隔，可 ffmpeg 处理完后还会再追加它自己
+// 的 `User-Agent: Lavf/...`；两个 UA 同时到，CDN 直接回 5XX/403。
+// 实测（2026-12-09）同一 URL 三种写法：
+//   A `-headers "User-Agent: …"`              → 403
+//   B `-headers "Referer: …\r\nUser-Agent: …"` → 5XX（就是这条导致合并失败）
+//   C `-headers "Referer: …" -user_agent …`   → 0，正常下完
+// 另外 Referer 单独放 `-headers` 时不能带 `\r\n` 尾巴。
 function httpInputArgs(url, referer) {
   if (!/^https?:/i.test(String(url || ""))) return [];
   const ua =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
-  const h = "Referer: " + (referer || "https://www.bilibili.com/") + "\r\n" + "User-Agent: " + ua;
-  return ["-headers", h];
+  return [
+    "-headers",
+    "Referer: " + (referer || "https://www.bilibili.com/"),
+    "-user_agent",
+    ua,
+  ];
 }
 
 // 从 URL 里抠出文件名主干，用来给 m3u8 的输出起名。
@@ -310,13 +322,23 @@ function mergeDash(videoPath, audioUrl, outDir, shownName, referer) {
   }
 
   // 音频先落到临时文件（`-c copy` 需要能 seek 的输入）。
+  //
+  // 站点的 CDN 节点是轮换的，同一批里偶尔有个别节点直接 5XX —— 那种失败跟
+  // 参数无关，重试一次往往就换到好节点了。所以这里跑两轮：第一轮带完整
+  // 请求头，第二轮只带 Referer（有的 CDN 认自己那套 UA，见 httpInputArgs 注释）。
   const tmpAudio = base + ".audio.m4a";
-  let audioArgs = ["-y"]
-    .concat(httpInputArgs(audioUrl, referer))
-    .concat(["-i", audioUrl, "-vn", "-c:a", "copy"]);
-  audioArgs.push(tmpAudio);
-  audioArgs = audioArgs.concat(["-loglevel", "error"]);
-  let res = adl.exec({ program: ff, args: audioArgs, timeoutMs: 600000 });
+  let res = null;
+  const attempts = [httpInputArgs(audioUrl, referer), ["-headers", "Referer: " + (referer || "https://www.bilibili.com/")]];
+  for (let i = 0; i < attempts.length; i++) {
+    let audioArgs = ["-y"]
+      .concat(attempts[i])
+      .concat(["-i", audioUrl, "-vn", "-c:a", "copy"]);
+    audioArgs.push(tmpAudio);
+    audioArgs = audioArgs.concat(["-loglevel", "error"]);
+    res = adl.exec({ program: ff, args: audioArgs, timeoutMs: 600000 });
+    if (res && res.ok && res.code === 0 && adl.fs.exists(tmpAudio)) break;
+    adl.fs.remove(tmpAudio);
+  }
   if (!res || !res.ok) {
     return { ok: false, message: "ffmpeg 起不来：" + ((res && res.error) || "未知错误") };
   }
