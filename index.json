@@ -10,7 +10,8 @@
       "sha256": "6cd9c7c22bdabed4ca0db7425c19fb04b3fdf9d0cb179d40cd0ab68767b2ed0d",
       "size_mb": 29.28,
       "min_api": 1,
-      "needs_trusted": true
+      "needs_trusted": true,
+      "platforms": ["windows"]
     },
     {
       "id": "com.kralisxc.site-resolver",
