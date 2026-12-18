@@ -17,6 +17,29 @@ const FFMPEG_UNIX = "bin/ffmpeg";
 const FFPROBE = "bin/ffprobe.exe";
 const FFPROBE_UNIX = "bin/ffprobe";
 
+// 用户在「本地媒体转换 设置」里的选项。安全模式未放行时宿主会拒绝读取，
+// 这里回退默认值 —— 动作本身也只有信任/放行后才跑得起来。
+function setting(key, fallback) {
+  try {
+    const v = adl.settings.get(key, fallback);
+    return v === null || v === undefined ? fallback : String(v);
+  } catch (_) {
+    return fallback;
+  }
+}
+
+// 后缀只做文件名单段清洗，绝不引入路径分隔符或穿越；重名仍交给时间戳兜底。
+function outputSuffix() {
+  return setting("output_suffix", "")
+    .replace(/[\\/:*?"<>|]/g, "_")
+    .replace(/[\s.]+$/g, "")
+    .slice(0, 32);
+}
+
+function deleteSourceEnabled() {
+  return setting("delete_source", "false").trim().toLowerCase() === "true";
+}
+
 // 本次运行里已经转过的 `输入 -> 输出`。
 //
 // 为什么必须有它（用户 m34152）：一边开着「下载完成后自动转」、一边又在任务
@@ -38,6 +61,11 @@ function sidecar(name) {
 }
 
 function ffmpegPath() {
+  // 允许接外部 ffmpeg：用户在设置里显式填绝对路径时优先用它；路径含空格
+  // 或从资源管理器复制来的引号先剥掉。不存在时仍返回该路径，让 exec 的
+  // 错误如实报给用户，而不是偷偷退回自带版本让人以为设置没生效。
+  const custom = setting("ffmpeg_path", "").trim().replace(/^["']|["']$/g, "");
+  if (custom) return custom;
   return sidecar(FFMPEG) || sidecar(FFMPEG_UNIX);
 }
 
@@ -60,7 +88,8 @@ function splitPath(p) {
 // 重名就加时间戳，绝不覆盖用户已有的文件。
 function pickOutput(p, newExt) {
   const s = splitPath(p);
-  const base = s.dir ? s.dir + s.sep + s.stem : s.stem;
+  const stem = s.stem + outputSuffix();
+  const base = s.dir ? s.dir + s.sep + stem : stem;
   let out = base + "." + newExt;
   if (!adl.fs.exists(out)) return out;
   const stamp = Date.now();
@@ -238,7 +267,7 @@ function convert(kind, input, outDir, shownName, ownPath) {
     // m3u8 本身不是本地文件，输出只能落在下载目录里，用任务名/URL 起名。
     const dir = outDir || s.dir || ".";
     const sep = dir.indexOf("\\") >= 0 ? "\\" : "/";
-    const base = dir + sep + outputStem(input, shownName);
+    const base = dir + sep + outputStem(input, shownName) + outputSuffix();
     const plain = base + "." + newExt;
     // 已经转出过同名文件、而且就是同一次运行里转的 → 直接告诉他好了，
     // 别再加个时间戳造第二份（用户 m34152 看到的两份 mp4 就是这么来的）。
@@ -289,10 +318,26 @@ function convert(kind, input, outDir, shownName, ownPath) {
   }
   DONE[input + " -> " + out] = true;
 
+  // 可选清理源文件：只对普通本地媒体生效，且必须确认新输出确实存在、
+  // 与源不是同一个文件。HLS 的输入是远程清单（本地小文件不碰），合并
+  // 音轨那条路本来就会替换无声视频轨，不在这里重复处理。
+  let removedNote = "";
+  if (
+    kind !== "" &&
+    cls !== "hls" &&
+    deleteSourceEnabled() &&
+    !samePath(out, input) &&
+    adl.fs.exists(out) &&
+    adl.fs.exists(input)
+  ) {
+    if (adl.fs.remove(input)) removedNote = "；已删除源文件";
+    else removedNote = "；源文件删除失败（输出已保留）";
+  }
+
   const verb = kind === "to-mp4" ? "转封装完成" : "音轨已抽出";
   // 不再自己 `adl.notify` —— 宿主拿到 `onAction` 的结果后会统一发一条
   // 「插件名 · 任务名 / 结果」，两条并列就是重复（用户 m34590 说的）。
-  return { ok: true, message: verb + "：" + out };
+  return { ok: true, message: verb + "：" + out + removedNote };
 }
 
 // B 站 dash 合并：这条任务只下了视频那一路，音频是单独一条 CDN 地址。
@@ -313,7 +358,7 @@ function mergeDash(videoPath, audioUrl, outDir, shownName, referer) {
   const s = splitPath(videoPath);
   const dir = outDir || s.dir || ".";
   const sep = dir.indexOf("\\") >= 0 ? "\\" : "/";
-  const base = dir + sep + (shownName ? splitPath(shownName).stem : s.stem);
+  const base = dir + sep + (shownName ? splitPath(shownName).stem : s.stem) + outputSuffix();
   // 视频那一路已经落盘了，输出名通常就等于它（zip 里的 mp4 只是没音轨）。
   // 撞上就覆盖 —— 那份是本任务刚下的、没有音轨的残缺版，留着才是垃圾。
   let out = base + ".mp4";

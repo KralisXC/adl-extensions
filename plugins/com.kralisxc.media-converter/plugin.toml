@@ -1,10 +1,24 @@
 id = "com.kralisxc.media-converter"
 name = "本地媒体转换"
 description = "下载完的视频/音频就地无损封装成 MP4 或抽出音轨，不重编码、不掉画质。"
-version = "1.2.1"
+version = "1.3.0"
 api_version = 1
 entry = "main.js"
 kind = "quickjs"
+
+# 只支持 Windows（用户 m51768 在 Mac 上装了插件却起不来）。
+#
+# 拦人的不是 JS —— main.js 本来就会 `bin/ffmpeg` 和 `bin/ffmpeg.exe` 都找
+# —— 是 `bin/` 里那套 **Windows 版 ffmpeg.exe + 9 个 MinGW DLL**。
+# 在 Mac 上调 `.exe` 只会得到一句 "command not found"，或者更糟：
+# 走 Rosetta 起个残缺进程然后卡住。与其让用户点了干等，不如把这句话
+# 写在界面上。
+#
+# 要解除限制只需要给本插件补一份 mac 版二进制：
+#   1. `bin/ffmpeg`（chmod +x，可从 brew 装完拷进来，注意 GPL 许可）
+#   2. 把这一行改成 `platforms = ["windows", "macos"]`
+# 包的目录结构和 `plugin.toml` 里其它字段都不用动。
+platforms = ["windows"]
 
 # 这些能力都只在 trusted 模式下（或用户点动作时放行过）真正放开：
 #   exec     —— 调 ffmpeg
@@ -76,3 +90,24 @@ key = "auto_convert"
 label = "m3u8 下载完成后自动转成 MP4"
 kind = "boolean"
 default = "false"
+
+[[ui.settings]]
+key = "delete_source"
+label = "转换成功后删除原始文件"
+kind = "boolean"
+default = "false"
+note = "只对本地普通视频转封装、提取音轨生效：新输出确认存在后才删源文件。默认关闭；合并音轨仍会替换那份没有声音的视频轨，HLS 清单不删。"
+
+[[ui.settings]]
+key = "output_suffix"
+label = "输出文件名后缀（可留空）"
+kind = "string"
+default = ""
+note = "例如填 _copy，会生成 影片_copy.mp4；重名时仍自动加时间戳，不覆盖已有文件。留空沿用原名。"
+
+[[ui.settings]]
+key = "ffmpeg_path"
+label = "自定义 ffmpeg.exe 路径（留空用插件自带）"
+kind = "string"
+default = ""
+note = "会执行该外部程序，需信任模式或单次放行；只填本机可信的绝对路径。ffprobe 仍用插件自带。自带 ffmpeg/ffprobe 的权限与风险提示不变。"
